@@ -1,6 +1,28 @@
-# Pogclip CLI · 本地剪辑
+# Pogclip
 
 把电脑上的一段访谈剪成多条 9:16 MP4，可以把结论移到开头，再接上前面的解释。你可以自己定时间段，也可以请 Codex 或 Claude Code 读文字稿选段。工具本身不连接 Pogclip，不需要账号，不加水印，不扣积分。
+
+## 交给 Codex 或 Claude Code 安装
+
+打开要放视频的项目文件夹，复制下面这句话发给 AI。
+
+```text
+请阅读 https://raw.githubusercontent.com/giraffe999/pogclip/main/agent.md ，在当前项目安装 Pogclip 并检查能否剪辑。缺少依赖时先告诉我。
+```
+
+装好后试一句「用 Pogclip 看一下 interview.mp4 的前 10 秒，给我画面和波形预览，不上传视频。」换成自己的文件名即可。
+
+### 也可以直接在终端安装
+
+在项目目录运行下面这一行。它会给 Codex 和 Claude Code 安装同一份工具，随后检查本机环境。需要 Node.js 22.12+、Git 和 Python 3.11+。已有同名安装会被更新。
+
+```sh
+npx -y skills@1.12.2 add giraffe999/pogclip -a codex claude-code -y && sh .agents/skills/pogclip/pogclip --check
+```
+
+看到 `"ok": true` 就可以开始。若 AI 尚未识别新工具，在同一项目新开对话。没有转写模型也可以用 SRT 或指定时间剪辑。上面两种方式都不需要配置 MCP。
+
+[一键导入 VS Code MCP](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522pogclip%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522--ignore-scripts%2522%252C%2522--package%253Dhttps%253A%252F%252Fcodeload.github.com%252Fgiraffe999%252Fpogclip%252Ftar.gz%252Frefs%252Ftags%252Fv0.2.0%2522%252C%2522pogclip-mcp%2522%252C%2522%2524%257BworkspaceFolder%257D%2522%255D%257D) · [下载独立压缩包](https://github.com/giraffe999/pogclip/releases/latest) · [本地 MCP 说明](#可选的本地-mcp)
 
 ## 运行条件
 
@@ -8,7 +30,7 @@
 - 有 UTF-8 SRT 时无需语音模型。没有字幕时可用本机 `whisper-cli`（whisper.cpp）和已下载的 ggml 模型。中文选多语言模型，勿用文件名带 `.en` 的模型。
 - 命令不会自动安装依赖或下载模型。首次准备环境可能需要联网。使用云端 AI 阅读文字稿或审片图会消耗其自身额度，并可能把这些内容交给 AI 服务。处理敏感视频时请先确认授权。
 
-解压后进入 `pogclip-cli` 目录，保留其中的文件。在本目录运行 `./pogclip --help`。也可以把本目录加到当前终端的 PATH。
+通过上面的命令安装后，进入 `.agents/skills/pogclip`。如果下载了独立包，进入解压后的 `pogclip` 目录。运行 `./pogclip --check` 检查环境，用 `./pogclip --help` 查看帮助。也可以把本目录加到当前终端的 PATH。
 
 ```sh
 export PATH="$PWD:$PATH"
@@ -68,7 +90,7 @@ export PATH="$PWD:$PATH"
 
 也可以让有本机终端权限的 AI 处理。把本目录下的 [Agent 操作说明](SKILL.md) 和视频路径交给它。
 
-> 用本地 Pogclip CLI 从 interview.mp4 选出三条独立的观点，每条 20 到 45 秒，开头要有信息量，结尾保留完整句子。先看全文，再写剪辑清单、导出并检查。不要上传原视频，不要使用付费接口。
+> 用 Pogclip 从 interview.mp4 选出三条独立的观点，每条 20 到 45 秒，开头要有信息量，结尾保留完整句子。先看全文，再写剪辑清单、导出并检查。不要上传原视频，不要使用付费接口。
 
 转写和选段是两个步骤。直接执行 CLI 不会调用大模型替你决定高光。若你也不希望文字稿离开设备，请自行选段或使用本地模型。
 
@@ -99,14 +121,16 @@ export PATH="$PWD:$PATH"
 
 ## 可选的本地 MCP
 
-有终端权限的 AI 可直接调用 CLI，不需要安装 MCP。使用 MCP 时，先在解压目录中运行 `npm install --ignore-scripts` 安装依赖，在客户端添加以下配置。把两个路径换成本机绝对路径，第二个目录应只放这个项目的可信素材。
+使用 VS Code 时，先打开可信的本地素材目录，点击上方的导入链接并在客户端确认。首次启动时 npx 会从 GitHub 获取指定版本的 Pogclip，并安装它的依赖。工具使用当前工作区作为项目目录。仅在可信的单文件夹工作区启用。安装过程中不需要上传视频。
+
+其他支持本地 MCP 的客户端可以手动配置。先在解压目录中运行 `npm install --ignore-scripts` 安装依赖，在客户端添加以下配置。把两个路径换成本机绝对路径，第二个目录应只放这个项目的可信素材。
 
 ```json
 {
   "mcpServers": {
-    "pogclip-cli": {
+    "pogclip": {
       "command": "node",
-      "args": ["/path/to/pogclip-cli/mcp.mjs", "/path/to/project"]
+      "args": ["/path/to/pogclip/mcp.mjs", "/path/to/project"]
     }
   }
 }

@@ -96,12 +96,35 @@ def write_srt(path, entries):
                              for i, (a, b, text) in enumerate(entries, 1)), encoding='utf-8')
 
 
-def transcribe(source, args, folder):
-    model = args.model or os.getenv('POGCLIP_WHISPER_MODEL')
+def local_model():
+    model = os.getenv('POGCLIP_WHISPER_MODEL')
     if not model:
         cache = Path.home() / '.cache/whisper-cpp'
         model = next((cache / name for name in ('ggml-base.bin', 'ggml-small.bin',
                       'ggml-large-v3-turbo.bin', 'ggml-base.en.bin') if (cache / name).is_file()), None)
+    return Path(model).expanduser() if model else None
+
+
+def check_install():
+    missing = [tool for tool in ('ffmpeg', 'ffprobe') if not shutil.which(tool)]
+    if sys.version_info < (3, 11):
+        missing.append('Python 3.11+')
+    if 'ffmpeg' not in missing:
+        for option, features in [('-encoders', ('libx264', 'aac')), ('-filters', ('ass', 'showwavespic'))]:
+            available = {s[1] for row in run('ffmpeg', '-hide_banner', option).splitlines()
+                         if len(s := row.split()) > 1}
+            missing.extend(f'FFmpeg {feature}' for feature in features if feature not in available)
+    if 'ffprobe' not in missing:
+        run('ffprobe', '-version')
+    model = local_model()
+    node = shutil.which('node')
+    cleanup = bool(node and tuple(map(int, run(node, '-v').strip().lstrip('v').split('.')[:2])) >= (22, 12))
+    return dict(ok=not missing, missing=missing, speechCleanup=cleanup,
+                transcription=bool(shutil.which('whisper-cli') and model and model.is_file()))
+
+
+def transcribe(source, args, folder):
+    model = args.model or local_model()
     if not model or not Path(model).expanduser().is_file():
         raise ValueError('Choose a local whisper.cpp model with --model, supply --srt or use --no-transcribe.')
     if not shutil.which('whisper-cli'):
@@ -324,7 +347,8 @@ def inspect(args):
 
 def main():
     parser = argparse.ArgumentParser(prog='pogclip', description=__doc__)
-    commands = parser.add_subparsers(required=True)
+    parser.add_argument('--check', action='store_true', help='Check local requirements without reading media')
+    commands = parser.add_subparsers(required='--check' not in sys.argv[1:])
     prep = commands.add_parser('prepare', help='Read a local video and prepare subtitles')
     prep.add_argument('video', type=Path)
     prep.add_argument('-o', '--output', type=Path, required=True, help='New workspace directory')
@@ -353,7 +377,9 @@ def main():
     review.set_defaults(action=inspect)
     try:
         result = parser.parse_args()
-        report = result.action(result)
+        if result.check and hasattr(result, 'action'):
+            parser.error('Choose --check or one command.')
+        report = check_install() if result.check else result.action(result)
         print(json.dumps(report, ensure_ascii=False))
         return 0 if report.get('ok', True) else 1
     except (OSError, ValueError, KeyError, TypeError, OverflowError, subprocess.SubprocessError) as e:

@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -15,7 +16,7 @@ const cli = fileURLToPath(new URL('./pogclip', import.meta.url));
 const server = new McpServer({ name: pkg.name, version: pkg.version });
 const path = z.string().min(1);
 const execute = promisify(execFile);
-const run = (file, args) => execute(file, args, { cwd: root });
+const run = (file, args) => execute('/bin/sh', [file, ...args], { cwd: root });
 
 function inside(file) {
   const rel = relative(root, file);

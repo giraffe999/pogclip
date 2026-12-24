@@ -1,13 +1,15 @@
 ---
-name: pogclip-cli
-description: Turn a local long-form talk, podcast, lesson or interview into captioned vertical MP4s. The agent chooses the moments and the local Pogclip CLI prepares, renders and checks the files. Supports an existing SRT or on-device whisper.cpp. 适用于本地视频切片、播客高光和竖屏字幕短视频。
+name: pogclip
+description: Turn a local long-form talk, podcast, lesson or interview into captioned vertical MP4s. The agent chooses the moments and Pogclip prepares, renders and checks the files. Supports an existing SRT or on-device whisper.cpp. 适用于本地视频切片、播客高光和竖屏字幕短视频。
 ---
 
 # Clip a local video
 
-Use the executable named `pogclip` beside this file. The examples assume this directory is the working directory. Use absolute paths for the user's media and output. No Pogclip key, login or remote MCP is needed.
+Locate `pogclip` next to this file, including when installed under `.agents/skills/pogclip` or `.claude/skills/pogclip`. Run `sh "/absolute/path/to/pogclip" --check` before the first edit. Report missing requirements and ask before installing system tools or downloading a model. An existing SRT avoids the need for Whisper. The examples assume this directory is the working directory. Use absolute paths for the user's media and output. No Pogclip key, login or remote MCP is needed.
 
 If connected via the local MCP, use its four matching tools instead of shell commands. Paths are relative to the project directory. Use preview in chunks for transcript lines and pass clips with segments directly to render. Never send private material to an external service without permission.
+
+If asked only to install or check Pogclip, report the check result and stop before processing media.
 
 ## Prepare
 

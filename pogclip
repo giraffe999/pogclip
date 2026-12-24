@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+if [ -x "$base/.venv/bin/python" ]; then
+  exec "$base/.venv/bin/python" -IB "$base/pogclip.py" "$@"
+fi
+exec python3 -IB "$base/pogclip.py" "$@"

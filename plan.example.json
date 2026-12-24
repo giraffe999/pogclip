@@ -1,0 +1,16 @@
+{
+  "clips": [
+    {
+      "title": "先讲结果，再讲过程",
+      "segments": [
+        { "fromLine": 8, "toLine": 9 },
+        { "fromLine": 2, "toLine": 6 }
+      ],
+      "removeFillers": true,
+      "shortenPauses": true,
+      "framing": "fit",
+      "captions": "highlight"
+    },
+    { "title": "第一个付费客户", "start": 63, "end": 92.5 }
+  ]
+}

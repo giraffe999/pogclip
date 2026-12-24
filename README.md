@@ -8,7 +8,7 @@
 - 有 UTF-8 SRT 时无需语音模型。没有字幕时可用本机 `whisper-cli`（whisper.cpp）和已下载的 ggml 模型。中文选多语言模型，勿用文件名带 `.en` 的模型。
 - 命令不会自动安装依赖或下载模型。首次准备环境可能需要联网。使用云端 AI 阅读文字稿或审片图会消耗其自身额度，并可能把这些内容交给 AI 服务。处理敏感视频时请先确认授权。
 
-解压后进入 `pogclip-local` 目录，保留其中的文件。在本目录运行 `./pogclip --help`。也可以把本目录加到当前终端的 PATH。
+解压后进入 `pogclip-cli` 目录，保留其中的文件。在本目录运行 `./pogclip --help`。也可以把本目录加到当前终端的 PATH。
 
 ```sh
 export PATH="$PWD:$PATH"
@@ -104,9 +104,9 @@ export PATH="$PWD:$PATH"
 ```json
 {
   "mcpServers": {
-    "pogclip-local": {
+    "pogclip-cli": {
       "command": "node",
-      "args": ["/path/to/pogclip-local/mcp.mjs", "/path/to/project"]
+      "args": ["/path/to/pogclip-cli/mcp.mjs", "/path/to/project"]
     }
   }
 }

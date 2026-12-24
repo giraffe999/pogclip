@@ -7,11 +7,12 @@ import { promisify } from 'node:util';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import pkg from './package.json' with { type: 'json' };
 
 if (!process.argv[2]) throw new Error('Supply a local project directory.');
 const root = await realpath(process.argv[2]);
 const cli = fileURLToPath(new URL('./pogclip', import.meta.url));
-const server = new McpServer({ name: 'pogclip-local', version: '0.1.0' });
+const server = new McpServer({ name: pkg.name, version: pkg.version });
 const path = z.string().min(1);
 const execute = promisify(execFile);
 const run = (file, args) => execute(file, args, { cwd: root });
